@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" fill="none">
+  <defs>
+    <linearGradient id="bg-dining" x1="0" y1="0" x2="1280" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14261C"/>
+      <stop offset="55%" stop-color="#1D3628"/>
+      <stop offset="100%" stop-color="#111F17"/>
+    </linearGradient>
+    <radialGradient id="lamp-glow" cx="0.5" cy="0.26" r="0.58">
+      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.42"/>
+      <stop offset="55%" stop-color="#D97706" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#14261C" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="oak-table" x1="0" y1="450" x2="0" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9A6B42"/>
+      <stop offset="100%" stop-color="#6B4628"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="720" fill="url(#bg-dining)"/>
+
+  <!-- Architectural wooden slats backdrop -->
+  <g fill="#2C4A39" fill-opacity="0.45">
+    <rect x="70" y="0" width="24" height="460"/>
+    <rect x="120" y="0" width="24" height="460"/>
+    <rect x="170" y="0" width="24" height="460"/>
+    <rect x="220" y="0" width="24" height="460"/>
+    <rect x="1036" y="0" width="24" height="460"/>
+    <rect x="1086" y="0" width="24" height="460"/>
+    <rect x="1136" y="0" width="24" height="460"/>
+    <rect x="1186" y="0" width="24" height="460"/>
+  </g>
+
+  <!-- Shoji-inspired warm lit architectural screen -->
+  <rect x="330" y="76" width="620" height="360" rx="12" fill="#FEF3C7" fill-opacity="0.1" stroke="#D4A373" stroke-opacity="0.35" stroke-width="2"/>
+  <path d="M330 196H950M330 316H950M536 76V436M744 76V436" stroke="#D4A373" stroke-opacity="0.22" stroke-width="1.5"/>
+
+  <!-- Pendant lamps -->
+  <line x1="480" y1="0" x2="480" y2="155" stroke="#D4A373" stroke-width="2.5"/>
+  <path d="M432 185C432 162 454 150 480 150C506 150 528 162 528 185H432Z" fill="#B45309"/>
+  <ellipse cx="480" cy="186" rx="42" ry="7" fill="#FEF3C7"/>
+
+  <line x1="800" y1="0" x2="800" y2="155" stroke="#D4A373" stroke-width="2.5"/>
+  <path d="M752 185C752 162 774 150 800 150C826 150 848 162 848 185H752Z" fill="#B45309"/>
+  <ellipse cx="800" cy="186" rx="42" ry="7" fill="#FEF3C7"/>
+
+  <rect width="1280" height="720" fill="url(#lamp-glow)"/>
+
+  <!-- Oak dining table -->
+  <polygon points="100,470 1180,470 1280,720 0,720" fill="url(#oak-table)"/>
+  <line x1="100" y1="470" x2="1180" y2="470" stroke="#D4A373" stroke-opacity="0.65" stroke-width="3"/>
+
+  <!-- Korean ceramic stoneware course table setting -->
+  <!-- Left stoneware plate -->
+  <ellipse cx="360" cy="560" rx="115" ry="38" fill="#1F2937"/>
+  <ellipse cx="360" cy="554" rx="84" ry="26" fill="#334155"/>
+  <ellipse cx="360" cy="552" rx="46" ry="14" fill="#D97706" fill-opacity="0.85"/>
+
+  <!-- Center main ceramic pot (sotbap) -->
+  <ellipse cx="640" cy="585" rx="145" ry="48" fill="#0F172A"/>
+  <ellipse cx="640" cy="576" rx="112" ry="35" fill="#1E293B" stroke="#D4A373" stroke-opacity="0.55" stroke-width="2"/>
+  <ellipse cx="640" cy="572" rx="72" ry="20" fill="#FEF3C7" fill-opacity="0.85"/>
+  <circle cx="622" cy="570" r="7" fill="#166534"/>
+  <circle cx="655" cy="574" r="6" fill="#B45309"/>
+
+  <!-- Right ceramic dish + wine glass (corkage free) -->
+  <ellipse cx="920" cy="560" rx="108" ry="36" fill="#1F2937"/>
+  <ellipse cx="920" cy="554" rx="76" ry="24" fill="#475569"/>
+  <ellipse cx="920" cy="552" rx="40" ry="12" fill="#059669" fill-opacity="0.75"/>
+
+  <!-- Wine glass silhouette -->
+  <path d="M1050 400H1106C1106 438 1094 462 1078 462C1062 462 1050 438 1050 400Z" fill="#FFFFFF" fill-opacity="0.2" stroke="#FEF3C7" stroke-opacity="0.6" stroke-width="2"/>
+  <path d="M1055 426H1101C1098 446 1089 458 1078 458C1067 458 1058 446 1055 426Z" fill="#991B1B" fill-opacity="0.85"/>
+  <line x1="1078" y1="462" x2="1078" y2="532" stroke="#FEF3C7" stroke-opacity="0.65" stroke-width="2.5"/>
+  <ellipse cx="1078" cy="534" rx="28" ry="8" fill="#FEF3C7" fill-opacity="0.45"/>
+
+  <!-- Brass chopsticks -->
+  <line x1="485" y1="642" x2="795" y2="642" stroke="#FBBF24" stroke-width="4" stroke-linecap="round"/>
+  <line x1="485" y1="654" x2="795" y2="654" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
+</svg>

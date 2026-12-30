@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 72" width="360" height="72" fill="none">
+  <defs>
+    <linearGradient id="logo-bg" x1="4" y1="4" x2="68" y2="68" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="55%" stop-color="#1E3A8A"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="64" height="64" rx="16" fill="url(#logo-bg)"/>
+  <path d="M20 51L32.5 20H39.5L52 51H44.8L41.8 43.2H30.2L27.2 51H20ZM32.4 37.4H39.6L36 27.6L32.4 37.4Z" fill="#FFFFFF"/>
+  <circle cx="36" cy="49.5" r="4.5" fill="#34D399"/>
+  <text x="84" y="37" fill="#0F172A" font-family="Pretendard, -apple-system, BlinkMacSystemFont, sans-serif" font-size="25" font-weight="800" letter-spacing="-0.6">에이전트 광장</text>
+  <text x="85" y="57" fill="#475569" font-family="Montserrat, -apple-system, sans-serif" font-size="13" font-weight="600" letter-spacing="0.4">plaza.agentagora.co.kr</text>
+</svg>

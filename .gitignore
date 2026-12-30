@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.vinext/
+.wrangler/
+dist/
+out/
+data/plaza-db.json
+drift-report.json
+.env
+.env.local
+.tmp-secrets.json
+*.log

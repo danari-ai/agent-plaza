@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" fill="none">
+  <defs>
+    <linearGradient id="bg-roast" x1="0" y1="0" x2="1280" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="52%" stop-color="#1E3A8A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <radialGradient id="roast-glow" cx="0.68" cy="0.45" r="0.52">
+      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#3B82F6" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E2E8F0"/>
+      <stop offset="50%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="720" fill="url(#bg-roast)"/>
+  <rect width="1280" height="720" fill="url(#roast-glow)"/>
+
+  <!-- Clean architectural lines -->
+  <g stroke="#94A3B8" stroke-opacity="0.16" stroke-width="1">
+    <path d="M0 180H1280M0 360H1280M0 540H1280"/>
+    <path d="M320 0V720M640 0V720M960 0V720"/>
+  </g>
+
+  <!-- Wholesale Kraft Coffee Bags (Left) -->
+  <g transform="translate(130 165)">
+    <rect x="0" y="40" width="190" height="310" rx="16" fill="#C28E5C" stroke="#E7C29C" stroke-opacity="0.55" stroke-width="2"/>
+    <rect x="24" y="96" width="142" height="128" rx="10" fill="#F8FAFC"/>
+    <rect x="44" y="122" width="102" height="14" rx="4" fill="#1E3A8A"/>
+    <rect x="44" y="148" width="76" height="10" rx="4" fill="#64748B"/>
+    <rect x="44" y="172" width="90" height="28" rx="6" fill="#0F172A"/>
+
+    <rect x="148" y="0" width="210" height="350" rx="18" fill="#A67244" stroke="#E7C29C" stroke-opacity="0.65" stroke-width="2"/>
+    <rect x="174" y="64" width="158" height="142" rx="10" fill="#FFFFFF"/>
+    <rect x="196" y="92" width="114" height="16" rx="4" fill="#1D4ED8"/>
+    <rect x="196" y="122" width="84" height="10" rx="4" fill="#475569"/>
+    <rect x="196" y="148" width="114" height="34" rx="6" fill="#047857"/>
+  </g>
+
+  <!-- Stainless Cooling Tray with Roasted Specialty Coffee Beans (Right) -->
+  <g transform="translate(610 150)">
+    <ellipse cx="270" cy="240" rx="250" ry="180" fill="url(#steel)"/>
+    <ellipse cx="270" cy="236" rx="224" ry="156" fill="#3B2314"/>
+    <ellipse cx="270" cy="236" rx="206" ry="140" fill="#4A2C1A"/>
+
+    <!-- Cluster of roasted coffee beans -->
+    <g fill="#2A160B" stroke="#7C4D30" stroke-width="1.5">
+      <ellipse cx="180" cy="180" rx="24" ry="14" transform="rotate(-24 180 180)"/>
+      <ellipse cx="240" cy="160" rx="24" ry="14" transform="rotate(18 240 160)"/>
+      <ellipse cx="310" cy="168" rx="24" ry="14" transform="rotate(-12 310 168)"/>
+      <ellipse cx="370" cy="195" rx="24" ry="14" transform="rotate(32 370 195)"/>
+      <ellipse cx="150" cy="235" rx="24" ry="14" transform="rotate(15 150 235)"/>
+      <ellipse cx="215" cy="228" rx="26" ry="15" transform="rotate(-18 215 228)"/>
+      <ellipse cx="285" cy="222" rx="26" ry="15" transform="rotate(24 285 222)"/>
+      <ellipse cx="352" cy="242" rx="25" ry="14" transform="rotate(-28 352 242)"/>
+      <ellipse cx="404" cy="260" rx="22" ry="13" transform="rotate(12 404 260)"/>
+      <ellipse cx="185" cy="290" rx="25" ry="14" transform="rotate(28 185 290)"/>
+      <ellipse cx="255" cy="288" rx="26" ry="15" transform="rotate(-15 255 288)"/>
+      <ellipse cx="326" cy="296" rx="25" ry="14" transform="rotate(16 326 296)"/>
+    </g>
+
+    <!-- Cooling agitator arm -->
+    <rect x="258" y="88" width="24" height="296" rx="12" fill="url(#steel)"/>
+    <circle cx="270" cy="236" r="28" fill="#E2E8F0" stroke="#475569" stroke-width="4"/>
+  </g>
+</svg>

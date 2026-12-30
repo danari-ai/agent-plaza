@@ -1,0 +1,56 @@
+name: Self-Evolving Sentinel (AEO/GEO & Schema Guard)
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sentinel-evolve:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Sentinel Schema & Feed Watcher
+        id: watcher
+        continue-on-error: true
+        run: npm run sentinel:watch
+
+      - name: Evolve AEO/GEO Artifacts (llms.txt & llms-full.txt)
+        run: npm run sentinel:evolve
+
+      - name: Protected Core Guardrail Check (KYA & Escrow HITL Enforcement)
+        run: |
+          CHANGED=$(git diff --name-only)
+          if echo "$CHANGED" | grep -E "(kya-guard|escrow)"; then
+            echo "ERROR: Protected core files (kya-guard/escrow) cannot be auto-modified without human approval."
+            exit 1
+          fi
+
+      - name: Verify Production Build
+        run: npm run build
+
+      - name: Create Auto-Evolve Pull Request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: auto-evolve/update-aeo-geo
+          commit-message: "chore(sentinel): auto-evolve AEO/GEO llms.txt & feed snapshot"
+          title: "[Sentinel] AEO/GEO llms.txt 및 스키마 자동 갱신"
+          body: |
+            Self-Evolving Sentinel 파이프라인이 최신 입점사 단가 통계를 반영해 `public/llms.txt`와 `public/llms-full.txt`를 갱신했습니다.
+            - `npm run build` 검증 통과
+            - Protected Core (`kya-guard.ts`, `escrow.ts`) 무결성 검증 통과

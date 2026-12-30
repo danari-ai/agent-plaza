@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="ap-icon-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="55%" stop-color="#1E3A8A"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="ap-node" x1="24" y1="40" x2="40" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#ap-icon-bg)"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" stroke="#60A5FA" stroke-opacity="0.35" stroke-width="1.5"/>
+  <!-- Architectural Plaza Arch + Agent A Monogram -->
+  <path d="M16 47L28.5 16H35.5L48 47H40.8L37.8 39.2H26.2L23.2 47H16ZM28.4 33.4H35.6L32 23.6L28.4 33.4Z" fill="#FFFFFF"/>
+  <!-- Glowing AI Connection Node -->
+  <circle cx="32" cy="45.5" r="4.5" fill="url(#ap-node)"/>
+  <circle cx="32" cy="45.5" r="7.5" stroke="#34D399" stroke-opacity="0.4" stroke-width="1.5"/>
+</svg>

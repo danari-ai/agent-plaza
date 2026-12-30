@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" fill="none">
+  <defs>
+    <linearGradient id="bg-saas" x1="0" y1="0" x2="1280" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B1026"/>
+      <stop offset="55%" stop-color="#141E46"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <radialGradient id="glow-blue" cx="0.72" cy="0.38" r="0.52">
+      <stop offset="0%" stop-color="#4F46E5" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#2563EB" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#0B1026" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-emerald" cx="0.24" cy="0.82" r="0.45">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#0B1026" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="phone-screen" x1="820" y1="120" x2="1080" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#312E81"/>
+      <stop offset="50%" stop-color="#1E3A8A"/>
+      <stop offset="100%" stop-color="#065F46"/>
+    </linearGradient>
+    <linearGradient id="accent-bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="720" fill="url(#bg-saas)"/>
+  <rect width="1280" height="720" fill="url(#glow-blue)"/>
+  <rect width="1280" height="720" fill="url(#glow-emerald)"/>
+
+  <!-- Subtle architectural grid -->
+  <g stroke="#334155" stroke-opacity="0.22" stroke-width="1">
+    <path d="M0 120H1280M0 240H1280M0 360H1280M0 480H1280M0 600H1280"/>
+    <path d="M160 0V720M320 0V720M480 0V720M640 0V720M800 0V720M960 0V720M1120 0V720"/>
+  </g>
+
+  <!-- Floating timeline studio panel (left-center) -->
+  <g transform="translate(110 150)">
+    <rect width="580" height="390" rx="22" fill="#0F172A" fill-opacity="0.85" stroke="#475569" stroke-opacity="0.45" stroke-width="1.5"/>
+    <rect x="28" y="28" width="524" height="18" rx="9" fill="#1E293B"/>
+    <circle cx="48" cy="37" r="5" fill="#F87171"/>
+    <circle cx="68" cy="37" r="5" fill="#FBBF24"/>
+    <circle cx="88" cy="37" r="5" fill="#34D399"/>
+
+    <!-- Video waveform tracks -->
+    <rect x="28" y="74" width="524" height="92" rx="14" fill="#1E293B" fill-opacity="0.85"/>
+    <rect x="46" y="96" width="160" height="48" rx="10" fill="#4F46E5" fill-opacity="0.85"/>
+    <rect x="218" y="96" width="188" height="48" rx="10" fill="#2563EB" fill-opacity="0.85"/>
+    <rect x="418" y="96" width="116" height="48" rx="10" fill="#059669" fill-opacity="0.85"/>
+
+    <!-- Audio wave bars -->
+    <rect x="28" y="186" width="524" height="72" rx="14" fill="#1E293B" fill-opacity="0.7"/>
+    <g fill="#38BDF8" fill-opacity="0.75">
+      <rect x="52" y="212" width="8" height="22" rx="4"/>
+      <rect x="70" y="200" width="8" height="44" rx="4"/>
+      <rect x="88" y="208" width="8" height="30" rx="4"/>
+      <rect x="106" y="196" width="8" height="52" rx="4"/>
+      <rect x="124" y="210" width="8" height="26" rx="4"/>
+      <rect x="142" y="202" width="8" height="40" rx="4"/>
+      <rect x="160" y="214" width="8" height="18" rx="4"/>
+      <rect x="178" y="198" width="8" height="48" rx="4"/>
+      <rect x="196" y="206" width="8" height="34" rx="4"/>
+      <rect x="214" y="210" width="8" height="24" rx="4"/>
+      <rect x="232" y="196" width="8" height="52" rx="4"/>
+      <rect x="250" y="204" width="8" height="36" rx="4"/>
+      <rect x="268" y="212" width="8" height="22" rx="4"/>
+      <rect x="286" y="200" width="8" height="44" rx="4"/>
+      <rect x="304" y="208" width="8" height="30" rx="4"/>
+      <rect x="322" y="198" width="8" height="48" rx="4"/>
+      <rect x="340" y="214" width="8" height="18" rx="4"/>
+      <rect x="358" y="204" width="8" height="38" rx="4"/>
+      <rect x="376" y="208" width="8" height="28" rx="4"/>
+      <rect x="394" y="196" width="8" height="50" rx="4"/>
+      <rect x="412" y="206" width="8" height="32" rx="4"/>
+      <rect x="430" y="212" width="8" height="20" rx="4"/>
+      <rect x="448" y="200" width="8" height="44" rx="4"/>
+      <rect x="466" y="208" width="8" height="28" rx="4"/>
+      <rect x="484" y="202" width="8" height="40" rx="4"/>
+      <rect x="502" y="212" width="8" height="22" rx="4"/>
+    </g>
+
+    <!-- Progress bar -->
+    <rect x="28" y="282" width="524" height="78" rx="14" fill="#1E293B" fill-opacity="0.7"/>
+    <rect x="50" y="308" width="480" height="10" rx="5" fill="#334155"/>
+    <rect x="50" y="308" width="388" height="10" rx="5" fill="url(#accent-bar)"/>
+    <circle cx="438" cy="313" r="9" fill="#FFFFFF"/>
+    <rect x="50" y="332" width="140" height="10" rx="5" fill="#475569"/>
+    <rect x="440" y="332" width="90" height="10" rx="5" fill="#34D399" fill-opacity="0.8"/>
+  </g>
+
+  <!-- Vertical 9:16 Short-Form Smartphone Frame (right) -->
+  <g transform="translate(810 92)">
+    <rect width="310" height="536" rx="40" fill="#020617" stroke="#64748B" stroke-opacity="0.6" stroke-width="3"/>
+    <rect x="16" y="16" width="278" height="504" rx="28" fill="url(#phone-screen)"/>
+
+    <!-- Abstract product showcase inside 9:16 screen -->
+    <circle cx="155" cy="210" r="82" fill="#FFFFFF" fill-opacity="0.12"/>
+    <circle cx="155" cy="210" r="54" fill="#60A5FA" fill-opacity="0.28"/>
+    <polygon points="142,184 186,210 142,236" fill="#FFFFFF"/>
+
+    <!-- Subtitle blocks -->
+    <rect x="46" y="346" width="218" height="22" rx="8" fill="#FFFFFF" fill-opacity="0.92"/>
+    <rect x="74" y="378" width="162" height="16" rx="6" fill="#34D399" fill-opacity="0.9"/>
+
+    <!-- Engagement side icons -->
+    <circle cx="258" cy="396" r="14" fill="#FFFFFF" fill-opacity="0.2"/>
+    <circle cx="258" cy="436" r="14" fill="#FFFFFF" fill-opacity="0.2"/>
+    <circle cx="258" cy="476" r="14" fill="#34D399" fill-opacity="0.85"/>
+  </g>
+</svg>

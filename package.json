@@ -1,0 +1,38 @@
+{
+  "name": "agent-plaza",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "lint": "next lint",
+    "build:cf": "vite build",
+    "deploy:cf": "vite build && wrangler deploy --config dist/server/wrangler.json",
+    "sentinel:watch": "tsx scripts/sentinel-watcher.ts",
+    "sentinel:evolve": "tsx scripts/evolve-aeo-geo.ts"
+  },
+  "dependencies": {
+    "lucide-react": "^0.511.0",
+    "next": "^15.3.2",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "zod": "^3.25.32"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.72.4",
+    "@tailwindcss/postcss": "^4.1.7",
+    "@types/node": "^22.15.21",
+    "@types/react": "^19.1.5",
+    "@types/react-dom": "^19.1.5",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@vitejs/plugin-rsc": "^0.5.41",
+    "tailwindcss": "^4.1.7",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "vinext": "^1.4.9",
+    "vite": "^8.4.6",
+    "wrangler": "^4.177.0"
+  }
+}

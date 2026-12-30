@@ -1,0 +1,22 @@
+{
+  "name": "agent-plaza-mcp",
+  "title": "Agent Plaza — Small Business & Solo Founder Commerce MCP Server",
+  "version": "1.0.0",
+  "description": "Remote Streamable HTTP MCP server for searching Korean small-business & solo-founder offerings, comparing normalized 1-unit prices with agent discounts, and placing KYA-verified escrow orders.",
+  "homepage": "https://plaza.agentagora.co.kr",
+  "parentHub": "https://agentagora.co.kr",
+  "transport": {
+    "type": "streamable-http",
+    "url": "https://plaza.agentagora.co.kr/api/mcp"
+  },
+  "discovery": {
+    "llmsTxt": "https://plaza.agentagora.co.kr/llms.txt",
+    "llmsFullTxt": "https://plaza.agentagora.co.kr/llms-full.txt",
+    "agentFeed": "https://plaza.agentagora.co.kr/api/agent-feed"
+  },
+  "tools": [
+    "search_plaza_offerings",
+    "compare_unit_prices",
+    "create_agent_order"
+  ]
+}
