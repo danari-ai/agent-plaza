@@ -35,7 +35,7 @@ export default async function UnderConstructionPreviewPage({
   const image =
     params.image ||
     webPhotos[0]?.thumbnailUrl ||
-    "/images/stores/seongsu-banquet.svg";
+    "/images/stores/default-dining.jpg";
   const sourceLabel =
     params.source === "KAKAO_LOCAL_API"
       ? "카카오 로컬 API"

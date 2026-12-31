@@ -21,7 +21,7 @@ export function SaasDarkTechTemplate({
   faqs,
 }: TemplateProps) {
   const accent = store.accentColor || "#4F46E5";
-  const coverUrl = store.coverImageUrl || "/images/stores/spotreels-saas.svg";
+  const coverUrl = store.coverImageUrl || "/images/stores/default-saas.jpg";
   const gallery =
     store.galleryImages && store.galleryImages.length > 0
       ? store.galleryImages

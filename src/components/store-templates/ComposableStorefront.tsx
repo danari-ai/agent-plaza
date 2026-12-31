@@ -8,18 +8,27 @@ import {
   ImageIcon,
   MapPin,
   Phone,
+  Plus,
   Save,
   ShieldCheck,
   Shuffle,
+  SlidersHorizontal,
   Sparkles,
   Terminal,
+  Trash2,
+  Upload,
 } from "lucide-react";
 import {
   CATEGORY_META,
+  STORE_TAB_PRESETS,
   calculateOrderQuote,
   computeOfferingMetrics,
   formatKrw,
+  formatOfferingPriceLabel,
+  getDefaultTabLabelsForCategory,
   type Store,
+  type StoreCustomSection,
+  type StoreTabLabels,
 } from "@/lib/types";
 import {
   FONT_MOOD_LABELS,
@@ -55,12 +64,49 @@ export function ComposableStorefront({
 
   const [dna, setDna] = useState<BrandDna>(initialDna);
   const [coverUrl, setCoverUrl] = useState<string>(
-    store.coverImageUrl || "/images/stores/spotreels-saas.svg"
+    store.coverImageUrl || "/images/stores/default-saas.jpg"
   );
   const [gallery, setGallery] = useState<string[]>(
     store.galleryImages && store.galleryImages.length > 0
       ? store.galleryImages
-      : [store.coverImageUrl || "/images/stores/spotreels-saas.svg"]
+      : [store.coverImageUrl || "/images/stores/default-saas.jpg"]
+  );
+  const [tabLabels, setTabLabels] = useState<StoreTabLabels>(
+    store.tabLabels ?? getDefaultTabLabelsForCategory(store.category)
+  );
+  const [industryLabel, setIndustryLabel] = useState<string>(
+    store.industryLabel ?? CATEGORY_META[store.category].label
+  );
+  const [businessLicenseNo, setBusinessLicenseNo] = useState<string>(
+    store.businessLicenseNo ?? ""
+  );
+  const [legalDisclosure, setLegalDisclosure] = useState<string>(
+    store.legalDisclosure ?? ""
+  );
+  const [offeringImages, setOfferingImages] = useState<Record<string, string>>(
+    () => {
+      const map: Record<string, string> = {};
+      for (const o of store.offerings) {
+        if (o.imageUrl) map[o.id] = o.imageUrl;
+      }
+      return map;
+    }
+  );
+  const [showCustomizePanel, setShowCustomizePanel] = useState(false);
+  const [uploadingOfferingId, setUploadingOfferingId] = useState<string | null>(
+    null
+  );
+  const [matchingOfferingId, setMatchingOfferingId] = useState<string | null>(
+    null
+  );
+  const [customSections, setCustomSections] = useState<StoreCustomSection[]>(
+    () => store.customSections ?? []
+  );
+  const [uploadingSectionId, setUploadingSectionId] = useState<string | null>(
+    null
+  );
+  const [matchingSectionId, setMatchingSectionId] = useState<string | null>(
+    null
   );
   const [pixabayCandidates, setPixabayCandidates] = useState<string[]>([]);
   const [pixabayIdx, setPixabayIdx] = useState(0);
@@ -140,9 +186,122 @@ export function ComposableStorefront({
     }
   }
 
+  async function handleOfferingPhotoUpload(
+    offeringId: string,
+    file: File | undefined
+  ) {
+    if (!file) return;
+    setUploadingOfferingId(offeringId);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch("/api/upload", { method: "POST", body: form });
+      const data = await res.json();
+      if (res.ok && data.url) {
+        setOfferingImages((prev) => ({ ...prev, [offeringId]: data.url }));
+        setIsDirty(true);
+        setSavedNotice(false);
+      }
+    } finally {
+      setUploadingOfferingId(null);
+    }
+  }
+
+  async function handleOfferingPixabayMatch(
+    offeringId: string,
+    offeringName: string
+  ) {
+    setMatchingOfferingId(offeringId);
+    try {
+      const q = encodeURIComponent(`${offeringName} ${store.name}`.trim());
+      const res = await fetch(
+        `/api/cover-image?q=${q}&category=${store.category}`
+      );
+      const data = await res.json();
+      if (res.ok && data.imageUrl) {
+        setOfferingImages((prev) => ({
+          ...prev,
+          [offeringId]: data.imageUrl,
+        }));
+        setIsDirty(true);
+        setSavedNotice(false);
+      }
+    } finally {
+      setMatchingOfferingId(null);
+    }
+  }
+
+  async function handleSectionPhotoUpload(
+    sectionId: string,
+    file: File | undefined
+  ) {
+    if (!file) return;
+    setUploadingSectionId(sectionId);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch("/api/upload", { method: "POST", body: form });
+      const data = await res.json();
+      if (res.ok && data.url) {
+        setCustomSections((prev) =>
+          prev.map((s) => (s.id === sectionId ? { ...s, imageUrl: data.url } : s))
+        );
+        setIsDirty(true);
+        setSavedNotice(false);
+      }
+    } finally {
+      setUploadingSectionId(null);
+    }
+  }
+
+  async function handleSectionPixabayMatch(
+    sectionId: string,
+    queryText: string
+  ) {
+    setMatchingSectionId(sectionId);
+    try {
+      const q = encodeURIComponent(`${queryText} ${store.name}`.trim());
+      const res = await fetch(
+        `/api/cover-image?q=${q}&category=${store.category}`
+      );
+      const data = await res.json();
+      if (res.ok && data.imageUrl) {
+        setCustomSections((prev) =>
+          prev.map((s) =>
+            s.id === sectionId ? { ...s, imageUrl: data.imageUrl } : s
+          )
+        );
+        setIsDirty(true);
+        setSavedNotice(false);
+      }
+    } finally {
+      setMatchingSectionId(null);
+    }
+  }
+
+  const effectiveGallery = Array.from(
+    new Set([
+      ...gallery,
+      ...Object.values(offeringImages).filter((u) => Boolean(u && u.trim())),
+      ...customSections
+        .map((s) => s.imageUrl ?? "")
+        .filter((u) => Boolean(u && u.trim())),
+    ])
+  );
+
   async function handleSaveDesign() {
     setSaving(true);
     try {
+      const cleanCustomSections = customSections
+        .filter((s) => s.tabLabel.trim() && s.content.trim())
+        .map((s) => ({
+          id: s.id,
+          tabLabel: s.tabLabel.trim(),
+          title: (s.title ?? "").trim(),
+          content: s.content.trim(),
+          ...(s.imageUrl?.trim() ? { imageUrl: s.imageUrl.trim() } : {}),
+        }));
+
       const res = await fetch(`/api/stores/${store.slug}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -150,8 +309,14 @@ export function ComposableStorefront({
           brandDna: dna,
           accentColor: palette.accent,
           coverImageUrl: coverUrl,
-          galleryImages: gallery,
+          galleryImages: effectiveGallery,
           coverImageSource: "pixabay",
+          tabLabels,
+          industryLabel: industryLabel.trim() || undefined,
+          businessLicenseNo: businessLicenseNo.trim() || undefined,
+          legalDisclosure: legalDisclosure.trim() || undefined,
+          customSections: cleanCustomSections,
+          offeringImages,
         }),
       });
       if (res.ok) {
@@ -225,15 +390,16 @@ export function ComposableStorefront({
           style={{ ...headingFontStyle, color: palette.pageText }}
         >
           {store.category === "saas"
-            ? "메뉴 · 크레딧 및 플랜 요금표"
+            ? `${tabLabels.offerings} · 크레딧 및 플랜 요금표`
             : store.category === "local_dining"
-              ? "메뉴 · 코스 및 단체 예약 단가"
-              : "메뉴 · 1단위 환산 단가 및 공급 스펙표"}
+              ? `${tabLabels.offerings} · 코스 및 단체 예약 단가`
+              : `${tabLabels.offerings} · 1단위 환산 단가 및 공급 스펙표`}
         </h2>
 
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           {store.offerings.map((o) => {
             const m = computeOfferingMetrics(o);
+            const itemImg = offeringImages[o.id];
             return (
               <article
                 key={o.id}
@@ -247,6 +413,17 @@ export function ComposableStorefront({
                 }}
               >
                 <div>
+                  {itemImg && (
+                    <div className="mb-3 overflow-hidden rounded-lg bg-slate-200/60">
+                      <img
+                        src={itemImg}
+                        alt={o.name}
+                        width={640}
+                        height={400}
+                        className="aspect-[16/10] w-full object-cover"
+                      />
+                    </div>
+                  )}
                   <h3
                     className="text-lg font-bold"
                     style={{ ...headingFontStyle, color: palette.pageText }}
@@ -265,28 +442,51 @@ export function ComposableStorefront({
                   className="mt-4 border-t pt-4"
                   style={{ borderColor: palette.cardBorder }}
                 >
-                  {o.agentDiscountRate > 0 && (
-                    <div
-                      className="tabular-nums-metric text-sm line-through"
-                      style={{ color: palette.mutedText }}
-                    >
-                      정가 {formatKrw(o.priceKrw)}
+                  {o.pricingType === "FREE_CONSULTATION" ||
+                  o.pricingType === "QUOTE_INQUIRY" ||
+                  o.priceKrw === 0 ? (
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span
+                        className="text-lg font-bold"
+                        style={{ color: palette.accent }}
+                      >
+                        {formatOfferingPriceLabel(o)}
+                      </span>
+                      <span
+                        className="text-xs font-medium"
+                        style={{ color: palette.mutedText }}
+                      >
+                        {o.pricingType === "FREE_CONSULTATION"
+                          ? "무료 상담 접수"
+                          : "견적·협의 접수"}
+                      </span>
                     </div>
+                  ) : (
+                    <>
+                      {o.agentDiscountRate > 0 && (
+                        <div
+                          className="tabular-nums-metric text-sm line-through"
+                          style={{ color: palette.mutedText }}
+                        >
+                          정가 {formatKrw(o.priceKrw)}
+                        </div>
+                      )}
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span
+                          className="tabular-nums-metric text-xl font-bold"
+                          style={{ color: palette.pageText }}
+                        >
+                          {formatKrw(m.agentFinalPriceKrw)}
+                        </span>
+                        <span
+                          className="tabular-nums-metric text-sm font-bold"
+                          style={{ color: palette.accent }}
+                        >
+                          {o.normalizedUnitLabel} {formatKrw(m.agentUnitPriceKrw)}
+                        </span>
+                      </div>
+                    </>
                   )}
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span
-                      className="tabular-nums-metric text-xl font-bold"
-                      style={{ color: palette.pageText }}
-                    >
-                      {formatKrw(m.agentFinalPriceKrw)}
-                    </span>
-                    <span
-                      className="tabular-nums-metric text-sm font-bold"
-                      style={{ color: palette.accent }}
-                    >
-                      {o.normalizedUnitLabel} {formatKrw(m.agentUnitPriceKrw)}
-                    </span>
-                  </div>
                   <div
                     className="mt-2 flex items-center gap-1.5 text-xs"
                     style={{ color: palette.mutedText }}
@@ -407,10 +607,43 @@ export function ComposableStorefront({
               style={{ color: palette.pageText }}
             >
               <span className="tabular-nums-metric">{store.contactPhone}</span> ·{" "}
-              {CATEGORY_META[store.category].label}
+              {industryLabel.trim() || CATEGORY_META[store.category].label}
             </dd>
           </div>
         </dl>
+
+        {(businessLicenseNo.trim() || legalDisclosure.trim()) && (
+          <div
+            className={`mt-4 border p-4 text-sm ${radiusClass}`}
+            style={{
+              backgroundColor: palette.subtleBg,
+              borderColor: palette.cardBorder,
+            }}
+          >
+            <div
+              className="text-xs font-bold"
+              style={{ color: palette.mutedText }}
+            >
+              등록번호 및 법정 고지
+            </div>
+            {businessLicenseNo.trim() && (
+              <div
+                className="mt-1 font-mono text-xs font-semibold"
+                style={{ color: palette.pageText }}
+              >
+                등록번호: {businessLicenseNo.trim()}
+              </div>
+            )}
+            {legalDisclosure.trim() && (
+              <p
+                className="mt-1.5 whitespace-pre-line text-xs leading-relaxed"
+                style={{ color: palette.mutedText }}
+              >
+                {legalDisclosure.trim()}
+              </p>
+            )}
+          </div>
+        )}
 
         <div
           className={`mt-4 border p-4 font-mono text-xs ${radiusClass}`}
@@ -486,6 +719,14 @@ export function ComposableStorefront({
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
+              onClick={() => setShowCustomizePanel((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 rounded-md bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition-[background-color] duration-150 ease-out hover:bg-white/20 sm:text-sm"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 text-amber-300" />
+              카테고리·사진 편집
+            </button>
+            <button
+              type="button"
               disabled={loadingPhoto}
               onClick={handleSwapPixabayPhoto}
               className="inline-flex items-center gap-1.5 rounded-md bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition-[background-color] duration-150 ease-out hover:bg-white/20 disabled:opacity-60 sm:text-sm"
@@ -509,7 +750,7 @@ export function ComposableStorefront({
                 className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition-[background-color] duration-150 ease-out hover:bg-emerald-500 disabled:opacity-60 sm:text-sm"
               >
                 <Save className="h-3.5 w-3.5" />
-                {saving ? "저장 중..." : "이 디자인 저장"}
+                {saving ? "저장 중..." : "변경사항 저장"}
               </button>
             )}
             {savedNotice && (
@@ -519,6 +760,377 @@ export function ComposableStorefront({
             )}
           </div>
         </div>
+
+        {showCustomizePanel && (
+          <div className="border-t border-slate-800 bg-slate-900/95">
+            <div className="mx-auto max-w-6xl space-y-5 px-4 py-5 sm:px-6">
+              <div>
+                <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <label
+                    htmlFor="edit-industry-label"
+                    className="text-sm font-bold text-white"
+                  >
+                    업종명 직접 표시
+                  </label>
+                  <input
+                    id="edit-industry-label"
+                    value={industryLabel}
+                    maxLength={40}
+                    placeholder="예: 병원·의원, 플라워 스튜디오, 제조·브랜드"
+                    onChange={(e) => {
+                      setIndustryLabel(e.target.value);
+                      setIsDirty(true);
+                      setSavedNotice(false);
+                    }}
+                    className="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-white focus:border-sky-400 focus:outline-none sm:w-80"
+                  />
+                </div>
+                <div className="mb-4 grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="edit-license-no"
+                      className="block text-xs font-semibold text-slate-300"
+                    >
+                      사업자·인허가 등록번호 (선택)
+                    </label>
+                    <input
+                      id="edit-license-no"
+                      value={businessLicenseNo}
+                      maxLength={80}
+                      placeholder="예: 2026-서울강남-0123(대부중개업)"
+                      onChange={(e) => {
+                        setBusinessLicenseNo(e.target.value);
+                        setIsDirty(true);
+                        setSavedNotice(false);
+                      }}
+                      className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="edit-legal-disclosure"
+                      className="block text-xs font-semibold text-slate-300"
+                    >
+                      법정 고지·유의사항 (선택)
+                    </label>
+                    <input
+                      id="edit-legal-disclosure"
+                      value={legalDisclosure}
+                      maxLength={600}
+                      placeholder="예: 법정 최고금리 연 20% 이내, 중개수수료 없음"
+                      onChange={(e) => {
+                        setLegalDisclosure(e.target.value);
+                        setIsDirty(true);
+                        setSavedNotice(false);
+                      }}
+                      className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none"
+                    />
+                  </div>
+                </div>
+                <div className="text-sm font-bold text-white">
+                  카테고리(탭) 이름 수정
+                </div>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {STORE_TAB_PRESETS.map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => {
+                        setTabLabels(preset.tabs);
+                        setIsDirty(true);
+                        setSavedNotice(false);
+                      }}
+                      className="rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-200 transition-[background-color] duration-150 ease-out hover:bg-slate-700"
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+                <div className="mt-3 grid gap-3 sm:grid-cols-4">
+                  {(
+                    [
+                      { key: "home", label: "탭 1 (홈)" },
+                      { key: "offerings", label: "탭 2 (메뉴/제품/진료과목)" },
+                      { key: "photos", label: "탭 3 (사진)" },
+                      { key: "info", label: "탭 4 (정보)" },
+                    ] as const
+                  ).map((field) => (
+                    <div key={field.key}>
+                      <label className="block text-[11px] font-medium text-slate-400">
+                        {field.label}
+                      </label>
+                      <input
+                        value={tabLabels[field.key]}
+                        maxLength={20}
+                        onChange={(e) => {
+                          setTabLabels((prev) => ({
+                            ...prev,
+                            [field.key]: e.target.value,
+                          }));
+                          setIsDirty(true);
+                          setSavedNotice(false);
+                        }}
+                        className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-white focus:border-sky-400 focus:outline-none"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="border-t border-slate-800 pt-4">
+                <div className="text-sm font-bold text-white">
+                  {tabLabels.offerings}별 개별 사진 등록
+                </div>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  {store.offerings.map((o) => {
+                    const img = offeringImages[o.id] ?? "";
+                    return (
+                      <div
+                        key={o.id}
+                        className="flex items-start gap-3 rounded-lg border border-slate-800 bg-slate-950 p-3"
+                      >
+                        <div className="h-16 w-24 shrink-0 overflow-hidden rounded-md bg-slate-800">
+                          {img ? (
+                            <img
+                              src={img}
+                              alt={o.name}
+                              width={192}
+                              height={128}
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center text-[11px] text-slate-500">
+                              사진 없음
+                            </div>
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1 space-y-2">
+                          <div className="truncate text-xs font-semibold text-white">
+                            {o.name}
+                          </div>
+                          <div className="flex flex-wrap gap-1.5">
+                            <label className="inline-flex cursor-pointer items-center gap-1 rounded bg-slate-800 px-2 py-1 text-[11px] font-semibold text-slate-200 transition-[background-color] duration-150 ease-out hover:bg-slate-700">
+                              <Upload className="h-3 w-3" />
+                              {uploadingOfferingId === o.id
+                                ? "업로드..."
+                                : "사진 업로드"}
+                              <input
+                                type="file"
+                                accept="image/png,image/jpeg,image/webp"
+                                className="hidden"
+                                onChange={(e) =>
+                                  handleOfferingPhotoUpload(
+                                    o.id,
+                                    e.target.files?.[0]
+                                  )
+                                }
+                              />
+                            </label>
+                            <button
+                              type="button"
+                              disabled={matchingOfferingId === o.id}
+                              onClick={() =>
+                                handleOfferingPixabayMatch(o.id, o.name)
+                              }
+                              className="inline-flex items-center gap-1 rounded bg-slate-800 px-2 py-1 text-[11px] font-semibold text-sky-300 transition-[background-color] duration-150 ease-out hover:bg-slate-700 disabled:opacity-60"
+                            >
+                              <Sparkles className="h-3 w-3" />
+                              {matchingOfferingId === o.id
+                                ? "검색 중..."
+                                : "Pixabay 자동"}
+                            </button>
+                          </div>
+                          <input
+                            value={img}
+                            placeholder="이미지 URL 직접 입력"
+                            onChange={(e) => {
+                              setOfferingImages((prev) => ({
+                                ...prev,
+                                [o.id]: e.target.value,
+                              }));
+                              setIsDirty(true);
+                              setSavedNotice(false);
+                            }}
+                            className="w-full rounded border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] text-slate-200 focus:border-sky-400 focus:outline-none"
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="border-t border-slate-800 pt-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-sm font-bold text-white">
+                    기타 자유 카테고리(탭) 추가 (최대 6개)
+                  </div>
+                  {customSections.length < 6 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCustomSections((prev) => [
+                          ...prev,
+                          {
+                            id: `sec-${Date.now()}-${prev.length + 1}`,
+                            tabLabel: "",
+                            title: "",
+                            content: "",
+                            imageUrl: "",
+                          },
+                        ]);
+                        setIsDirty(true);
+                        setSavedNotice(false);
+                      }}
+                      className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-semibold text-white transition-[background-color] duration-150 ease-out hover:bg-slate-700"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      자유 탭 추가
+                    </button>
+                  )}
+                </div>
+
+                {customSections.length > 0 && (
+                  <div className="mt-3 space-y-3">
+                    {customSections.map((sec, idx) => (
+                      <div
+                        key={sec.id}
+                        className="rounded-lg border border-slate-800 bg-slate-950 p-3.5 space-y-2.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-bold text-slate-300">
+                            자유 탭 #{idx + 1}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCustomSections((prev) =>
+                                prev.filter((item) => item.id !== sec.id)
+                              );
+                              setIsDirty(true);
+                              setSavedNotice(false);
+                            }}
+                            className="inline-flex items-center gap-1 text-xs text-rose-400 hover:underline"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            삭제
+                          </button>
+                        </div>
+
+                        <div className="grid gap-2 sm:grid-cols-2">
+                          <input
+                            value={sec.tabLabel}
+                            maxLength={20}
+                            placeholder="탭 이름 (예: 시공사례, 공지, 원장님 소개)"
+                            onChange={(e) => {
+                              setCustomSections((prev) =>
+                                prev.map((item) =>
+                                  item.id === sec.id
+                                    ? { ...item, tabLabel: e.target.value }
+                                    : item
+                                )
+                              );
+                              setIsDirty(true);
+                              setSavedNotice(false);
+                            }}
+                            className="w-full rounded border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none"
+                          />
+                          <input
+                            value={sec.title}
+                            maxLength={80}
+                            placeholder="섹션 제목 (선택, 비우면 탭 이름 표시)"
+                            onChange={(e) => {
+                              setCustomSections((prev) =>
+                                prev.map((item) =>
+                                  item.id === sec.id
+                                    ? { ...item, title: e.target.value }
+                                    : item
+                                )
+                              );
+                              setIsDirty(true);
+                              setSavedNotice(false);
+                            }}
+                            className="w-full rounded border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none"
+                          />
+                        </div>
+
+                        <textarea
+                          rows={3}
+                          value={sec.content}
+                          maxLength={3000}
+                          placeholder="자유롭게 내용을 입력하세요 (줄바꿈 유지됨)"
+                          onChange={(e) => {
+                            setCustomSections((prev) =>
+                              prev.map((item) =>
+                                item.id === sec.id
+                                  ? { ...item, content: e.target.value }
+                                  : item
+                              )
+                            );
+                            setIsDirty(true);
+                            setSavedNotice(false);
+                          }}
+                          className="w-full rounded border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none"
+                        />
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          <label className="inline-flex cursor-pointer items-center gap-1 rounded bg-slate-800 px-2 py-1 text-[11px] font-semibold text-slate-200 transition-[background-color] duration-150 ease-out hover:bg-slate-700">
+                            <Upload className="h-3 w-3" />
+                            {uploadingSectionId === sec.id
+                              ? "업로드..."
+                              : "사진 업로드"}
+                            <input
+                              type="file"
+                              accept="image/png,image/jpeg,image/webp"
+                              className="hidden"
+                              onChange={(e) =>
+                                handleSectionPhotoUpload(
+                                  sec.id,
+                                  e.target.files?.[0]
+                                )
+                              }
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            disabled={matchingSectionId === sec.id}
+                            onClick={() =>
+                              handleSectionPixabayMatch(
+                                sec.id,
+                                sec.tabLabel || sec.title || store.name
+                              )
+                            }
+                            className="inline-flex items-center gap-1 rounded bg-slate-800 px-2 py-1 text-[11px] font-semibold text-sky-300 transition-[background-color] duration-150 ease-out hover:bg-slate-700 disabled:opacity-60"
+                          >
+                            <Sparkles className="h-3 w-3" />
+                            {matchingSectionId === sec.id
+                              ? "검색 중..."
+                              : "Pixabay 자동"}
+                          </button>
+                          <input
+                            value={sec.imageUrl ?? ""}
+                            placeholder="사진 URL 직접 입력 (선택)"
+                            onChange={(e) => {
+                              setCustomSections((prev) =>
+                                prev.map((item) =>
+                                  item.id === sec.id
+                                    ? { ...item, imageUrl: e.target.value }
+                                    : item
+                                )
+                              );
+                              setIsDirty(true);
+                              setSavedNotice(false);
+                            }}
+                            className="min-w-[200px] flex-1 rounded border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] text-slate-200 focus:border-sky-400 focus:outline-none"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* HERO ARCHITECTURE 1: Full-Bleed Magazine Poster */}
@@ -732,7 +1344,7 @@ export function ComposableStorefront({
                 <dl className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm opacity-90">
                   <div className="flex items-center gap-1.5">
                     <ShieldCheck className="h-4 w-4" />
-                    <dd>{CATEGORY_META[store.category].label}</dd>
+                    <dd>{industryLabel.trim() || CATEGORY_META[store.category].label}</dd>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Phone className="h-4 w-4" />
@@ -764,7 +1376,47 @@ export function ComposableStorefront({
         variant={palette.tabVariant}
         accentColor={palette.accent}
         storeName={store.name}
-        galleryImages={gallery}
+        tabLabels={tabLabels}
+        customTabs={customSections
+          .filter((s) => s.tabLabel.trim() && s.content.trim())
+          .map((sec) => ({
+            id: sec.id,
+            label: sec.tabLabel.trim(),
+            node: (
+              <section
+                className={`border p-6 ${radiusClass}`}
+                style={{
+                  backgroundColor: palette.cardBg,
+                  borderColor: palette.cardBorder,
+                }}
+              >
+                <h2
+                  className={`text-xl ${headingWeightClass}`}
+                  style={{ ...headingFontStyle, color: palette.pageText }}
+                >
+                  {sec.title?.trim() || sec.tabLabel.trim()}
+                </h2>
+                {sec.imageUrl?.trim() && (
+                  <div className="mt-4 overflow-hidden rounded-xl bg-slate-200/60">
+                    <img
+                      src={sec.imageUrl.trim()}
+                      alt={sec.title?.trim() || sec.tabLabel.trim()}
+                      width={1280}
+                      height={720}
+                      className="aspect-video w-full object-cover"
+                    />
+                  </div>
+                )}
+                <p
+                  className="mt-4 whitespace-pre-line text-base leading-relaxed"
+                  style={{ color: palette.mutedText }}
+                >
+                  {sec.content}
+                </p>
+              </section>
+            ),
+          }))}
+        galleryImages={effectiveGallery}
         homeSection={homeSection}
         menuSection={menuSection}
         infoSection={infoSection}

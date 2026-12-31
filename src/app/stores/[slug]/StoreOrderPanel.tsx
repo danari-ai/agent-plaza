@@ -6,6 +6,7 @@ import { CheckCircle2 } from "lucide-react";
 import {
   calculateOrderQuote,
   formatKrw,
+  formatOfferingPriceLabel,
   type Offering,
   type Store,
 } from "@/lib/types";
@@ -33,6 +34,12 @@ export function StoreOrderPanel({ store }: StoreOrderPanelProps) {
 
   const selectedOffering: Offering | undefined = store.offerings.find(
     (o) => o.id === selectedOfferingId
+  );
+  const isInquiryOnly = Boolean(
+    selectedOffering &&
+      (selectedOffering.pricingType === "FREE_CONSULTATION" ||
+        selectedOffering.pricingType === "QUOTE_INQUIRY" ||
+        selectedOffering.priceKrw === 0)
   );
   const quote = selectedOffering
     ? calculateOrderQuote(selectedOffering, quantity)
@@ -78,9 +85,13 @@ export function StoreOrderPanel({ store }: StoreOrderPanelProps) {
 
   return (
     <aside className="rounded-xl border border-slate-200 bg-white p-6">
-      <h2 className="text-xl font-bold text-slate-900">즉시 에스크로 주문·예약</h2>
+      <h2 className="text-xl font-bold text-slate-900">
+        {isInquiryOnly ? "무료 상담·견적 접수" : "즉시 에스크로 주문·예약"}
+      </h2>
       <p className="mt-1 text-sm text-slate-600">
-        대금은 에스크로에 예치되며 사장님 승인 후 정산됩니다.
+        {isInquiryOnly
+          ? "별도 결제 없이 무료로 접수되며 담당자가 확인 후 연락드립니다."
+          : "대금은 에스크로에 예치되며 사장님 승인 후 정산됩니다."}
       </p>
 
       {createdOrder ? (
@@ -140,7 +151,7 @@ export function StoreOrderPanel({ store }: StoreOrderPanelProps) {
             >
               {store.offerings.map((o) => (
                 <option key={o.id} value={o.id}>
-                  {o.name} ({formatKrw(o.priceKrw)})
+                  {o.name} ({formatOfferingPriceLabel(o)})
                 </option>
               ))}
             </select>
@@ -167,25 +178,27 @@ export function StoreOrderPanel({ store }: StoreOrderPanelProps) {
               />
             </div>
 
-            <div>
-              <label
-                htmlFor="payment-method"
-                className="block text-sm font-semibold text-slate-800"
-              >
-                결제 브릿지
-              </label>
-              <select
-                id="payment-method"
-                value={paymentMethod}
-                onChange={(e) =>
-                  setPaymentMethod(e.target.value as "FIAT_TOKEN" | "USDC_X402")
-                }
-                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-700 focus:outline-none"
-              >
-                <option value="FIAT_TOKEN">원화 토큰 (에스크로)</option>
-                <option value="USDC_X402">USDC (x402 프로토콜)</option>
-              </select>
-            </div>
+            {!isInquiryOnly && (
+              <div>
+                <label
+                  htmlFor="payment-method"
+                  className="block text-sm font-semibold text-slate-800"
+                >
+                  결제 브릿지
+                </label>
+                <select
+                  id="payment-method"
+                  value={paymentMethod}
+                  onChange={(e) =>
+                    setPaymentMethod(e.target.value as "FIAT_TOKEN" | "USDC_X402")
+                  }
+                  className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-700 focus:outline-none"
+                >
+                  <option value="FIAT_TOKEN">원화 토큰 (에스크로)</option>
+                  <option value="USDC_X402">USDC (x402 프로토콜)</option>
+                </select>
+              </div>
+            )}
           </div>
 
           <div>
@@ -206,38 +219,47 @@ export function StoreOrderPanel({ store }: StoreOrderPanelProps) {
 
           {quote && selectedOffering && (
             <dl className="space-y-1.5 rounded-lg bg-slate-50 p-4 text-sm">
-              <div className="flex justify-between text-slate-600">
-                <dt>정가 합계</dt>
-                <dd className="tabular-nums-metric">{formatKrw(quote.subtotalKrw)}</dd>
-              </div>
-              {quote.agentDiscountKrw > 0 && (
-                <div className="flex justify-between text-emerald-700">
-                  <dt>에이전트 전용 할인</dt>
-                  <dd className="tabular-nums-metric">
-                    -{formatKrw(quote.agentDiscountKrw)}
-                  </dd>
+              {isInquiryOnly ? (
+                <div className="flex justify-between font-bold text-emerald-700">
+                  <dt>접수 비용</dt>
+                  <dd>무료 (0원 · 상담 후 조건 확정)</dd>
                 </div>
+              ) : (
+                <>
+                  <div className="flex justify-between text-slate-600">
+                    <dt>정가 합계</dt>
+                    <dd className="tabular-nums-metric">{formatKrw(quote.subtotalKrw)}</dd>
+                  </div>
+                  {quote.agentDiscountKrw > 0 && (
+                    <div className="flex justify-between text-emerald-700">
+                      <dt>에이전트 전용 할인</dt>
+                      <dd className="tabular-nums-metric">
+                        -{formatKrw(quote.agentDiscountKrw)}
+                      </dd>
+                    </div>
+                  )}
+                  {quote.bulkDiscountKrw > 0 && (
+                    <div className="flex justify-between text-emerald-700">
+                      <dt>대량 구매 할인</dt>
+                      <dd className="tabular-nums-metric">
+                        -{formatKrw(quote.bulkDiscountKrw)}
+                      </dd>
+                    </div>
+                  )}
+                  <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-bold text-slate-900">
+                    <dt>에스크로 예치액</dt>
+                    <dd className="tabular-nums-metric">
+                      {formatKrw(quote.finalAmountKrw)}
+                    </dd>
+                  </div>
+                  <div className="text-right text-sm text-blue-700">
+                    최종 환산 단가: {selectedOffering.normalizedUnitLabel}{" "}
+                    <strong className="tabular-nums-metric">
+                      {formatKrw(quote.effectiveUnitPriceKrw)}
+                    </strong>
+                  </div>
+                </>
               )}
-              {quote.bulkDiscountKrw > 0 && (
-                <div className="flex justify-between text-emerald-700">
-                  <dt>대량 구매 할인</dt>
-                  <dd className="tabular-nums-metric">
-                    -{formatKrw(quote.bulkDiscountKrw)}
-                  </dd>
-                </div>
-              )}
-              <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-bold text-slate-900">
-                <dt>에스크로 예치액</dt>
-                <dd className="tabular-nums-metric">
-                  {formatKrw(quote.finalAmountKrw)}
-                </dd>
-              </div>
-              <div className="text-right text-sm text-blue-700">
-                최종 환산 단가: {selectedOffering.normalizedUnitLabel}{" "}
-                <strong className="tabular-nums-metric">
-                  {formatKrw(quote.effectiveUnitPriceKrw)}
-                </strong>
-              </div>
             </dl>
           )}
 
@@ -250,7 +272,11 @@ export function StoreOrderPanel({ store }: StoreOrderPanelProps) {
             disabled={submitting}
             className="w-full rounded-lg bg-blue-700 px-4 py-3 text-base font-semibold text-white transition-[background-color] duration-150 ease-out hover:bg-blue-800 disabled:opacity-60"
           >
-            {submitting ? "에스크로 접수 중..." : "에스크로 안전 주문 접수"}
+            {submitting
+              ? "접수 중..."
+              : isInquiryOnly
+                ? "무료 상담·견적 접수하기"
+                : "에스크로 안전 주문 접수"}
           </button>
         </form>
       )}

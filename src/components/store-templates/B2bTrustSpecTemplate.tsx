@@ -22,7 +22,7 @@ export function B2bTrustSpecTemplate({
   faqs,
 }: TemplateProps) {
   const accent = store.accentColor || "#1D4ED8";
-  const coverUrl = store.coverImageUrl || "/images/stores/seongsu-roastery.svg";
+  const coverUrl = store.coverImageUrl || "/images/stores/default-wholesale.jpg";
   const gallery =
     store.galleryImages && store.galleryImages.length > 0
       ? store.galleryImages

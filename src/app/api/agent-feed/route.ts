@@ -28,7 +28,7 @@ export async function GET(req: NextRequest) {
         storeSlug: store.slug,
         storeName: store.name,
         category: store.category,
-        categoryLabel: CATEGORY_META[store.category].label,
+        categoryLabel: store.industryLabel || CATEGORY_META[store.category].label,
         regionOrDelivery: store.regionOrDelivery,
         trustScore: store.trustScore,
         name: offering.name,

@@ -9,4 +9,5 @@ drift-report.json
 .env
 .env.local
 .tmp-secrets.json
+.mcp-publisher-key*
 *.log

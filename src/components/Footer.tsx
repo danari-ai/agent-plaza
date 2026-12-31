@@ -38,6 +38,12 @@ export function Footer() {
           <Link href="/llms-full.txt" className="hover:text-slate-900">
             llms-full.txt
           </Link>
+          <Link href="/.well-known/agent.json" className="hover:text-slate-900">
+            agent.json
+          </Link>
+          <Link href="/api/openapi.json" className="hover:text-slate-900">
+            OpenAPI 3.1
+          </Link>
           <Link href="/api/agent-feed" className="hover:text-slate-900">
             JSON 피드
           </Link>
@@ -49,6 +55,12 @@ export function Footer() {
           </Link>
           <Link href="/rss.xml" className="hover:text-slate-900">
             RSS 2.0
+          </Link>
+          <Link href="/trust" className="hover:text-slate-900">
+            Trust Center
+          </Link>
+          <Link href="/privacy" className="hover:text-slate-900">
+            개인정보처리방침
           </Link>
         </div>
       </div>

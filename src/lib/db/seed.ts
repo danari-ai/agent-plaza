@@ -15,6 +15,7 @@ export function createInitialSeedData(): PlazaDatabase {
         themeTemplate: "saas-dark-tech",
         coverImageUrl: "/images/pixabay/px-4922421.jpg",
         coverImageSource: "pixabay",
+        tabLabels: { home: "홈", offerings: "서비스·요금", photos: "사진", info: "정보" },
         accentColor: "#4F46E5",
         regionOrDelivery: "클라우드 즉시 발급 (URL 입력 후 60초 내 렌더링)",
         summary:
@@ -72,6 +73,7 @@ export function createInitialSeedData(): PlazaDatabase {
         themeTemplate: "local-warm-editorial",
         coverImageUrl: "/images/pixabay/px-749358.jpg",
         coverImageSource: "pixabay",
+        tabLabels: { home: "홈", offerings: "메뉴", photos: "사진", info: "정보" },
         accentColor: "#166534",
         regionOrDelivery: "서울 성동구 성수동 (뚝섬역 도보 4분, 발렛 주차 가능)",
         summary:
@@ -129,6 +131,7 @@ export function createInitialSeedData(): PlazaDatabase {
         themeTemplate: "b2b-trust-spec",
         coverImageUrl: "/images/pixabay/px-8406187.jpg",
         coverImageSource: "pixabay",
+        tabLabels: { home: "홈", offerings: "제품", photos: "사진", info: "정보" },
         accentColor: "#1D4ED8",
         regionOrDelivery: "전국 택배 (오후 2시 이전 주문 시 당일 로스팅 출고)",
         summary:

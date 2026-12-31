@@ -2,13 +2,22 @@
 
 import { useState, type ReactNode } from "react";
 import { X } from "lucide-react";
+import type { StoreTabLabels } from "@/lib/types";
 
-export type StoreTabId = "home" | "menu" | "photos" | "info";
+export type StoreTabId = string;
+
+export interface CustomStoreTab {
+  id: string;
+  label: string;
+  node: ReactNode;
+}
 
 interface StoreTabsShellProps {
   variant: "dark" | "warm" | "light";
   accentColor?: string;
   storeName: string;
+  tabLabels?: StoreTabLabels;
+  customTabs?: CustomStoreTab[];
   galleryImages: string[];
   homeSection: ReactNode;
   menuSection: ReactNode;
@@ -50,6 +59,8 @@ export function StoreTabsShell({
   variant,
   accentColor,
   storeName,
+  tabLabels,
+  customTabs = [],
   galleryImages,
   homeSection,
   menuSection,
@@ -60,20 +71,29 @@ export function StoreTabsShell({
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const style = VARIANT_STYLES[variant];
   const underlineColor = accentColor || style.underlineFallback;
+  const resolvedLabels: StoreTabLabels = {
+    home: tabLabels?.home?.trim() || "홈",
+    offerings: tabLabels?.offerings?.trim() || "메뉴",
+    photos: tabLabels?.photos?.trim() || "사진",
+    info: tabLabels?.info?.trim() || "정보",
+  };
 
   const tabs: Array<{ id: StoreTabId; label: string }> = [
-    { id: "home", label: "홈" },
-    { id: "menu", label: "메뉴" },
-    { id: "photos", label: `사진 ${galleryImages.length}` },
-    { id: "info", label: "정보" },
+    { id: "home", label: resolvedLabels.home },
+    { id: "menu", label: resolvedLabels.offerings },
+    { id: "photos", label: `${resolvedLabels.photos} ${galleryImages.length}` },
+    { id: "info", label: resolvedLabels.info },
+    ...customTabs.map((t) => ({ id: t.id, label: t.label })),
   ];
 
+  const activeCustomTab = customTabs.find((t) => t.id === activeTab);
+
   const photoGalleryNode = (
-    <section id="photos" aria-label={`${storeName} 사진 갤러리`}>
+    <section id="photos" aria-label={`${storeName} ${resolvedLabels.photos} 갤러리`}>
       <div className="flex items-end justify-between">
         <div>
           <h2 className={`text-xl font-bold ${style.galleryHeading}`}>
-            사진 갤러리
+            {resolvedLabels.photos} 갤러리
           </h2>
           <p className={`mt-1 text-sm ${style.gallerySub}`}>
             이미지를 클릭하면 큰 화면으로 확인할 수 있습니다.
@@ -86,7 +106,7 @@ export function StoreTabsShell({
             className="text-sm font-semibold underline-offset-4 hover:underline"
             style={{ color: underlineColor }}
           >
-            사진 전체 보기 →
+            {resolvedLabels.photos} 전체 보기 →
           </button>
         )}
       </div>
@@ -162,6 +182,11 @@ export function StoreTabsShell({
               <>
                 <div id="home">{homeSection}</div>
                 <div id="menu">{menuSection}</div>
+                {customTabs.map((t) => (
+                  <div key={t.id} id={t.id}>
+                    {t.node}
+                  </div>
+                ))}
                 {photoGalleryNode}
                 <div id="info">{infoSection}</div>
               </>
@@ -170,6 +195,7 @@ export function StoreTabsShell({
             {activeTab === "menu" && <div id="menu">{menuSection}</div>}
             {activeTab === "photos" && photoGalleryNode}
             {activeTab === "info" && <div id="info">{infoSection}</div>}
+            {activeCustomTab && <div id={activeCustomTab.id}>{activeCustomTab.node}</div>}
           </div>
 
           <div className="lg:col-span-4">

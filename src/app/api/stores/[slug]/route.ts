@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { plazaRepo } from "@/lib/db/json-store";
 import { BrandDnaSchema } from "@/lib/design/brand-dna";
+import {
+  StoreCustomSectionSchema,
+  StoreTabLabelsSchema,
+} from "@/lib/types";
 
 const PatchStoreDesignSchema = z.object({
   brandDna: BrandDnaSchema.optional(),
@@ -9,6 +13,12 @@ const PatchStoreDesignSchema = z.object({
   coverImageUrl: z.string().optional(),
   galleryImages: z.array(z.string()).optional(),
   coverImageSource: z.enum(["upload", "pixabay", "preset"]).optional(),
+  tabLabels: StoreTabLabelsSchema.optional(),
+  industryLabel: z.string().trim().max(40).optional(),
+  businessLicenseNo: z.string().trim().max(80).optional(),
+  legalDisclosure: z.string().trim().max(600).optional(),
+  customSections: z.array(StoreCustomSectionSchema).max(6).optional(),
+  offeringImages: z.record(z.string(), z.string()).optional(),
 });
 
 export async function GET(

@@ -251,7 +251,7 @@ export function PlazaClient({ initialStores }: PlazaClientProps) {
                 </div>
                 <div className="p-4">
                   <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-                    <span>{CATEGORY_META[store.category].shortLabel}</span>
+                    <span>{store.industryLabel || CATEGORY_META[store.category].shortLabel}</span>
                     <span>{TEMPLATE_META[tpl].name}</span>
                   </div>
                   <div className="mt-1 text-base font-bold text-slate-900 group-hover:text-blue-700">
@@ -303,7 +303,7 @@ export function PlazaClient({ initialStores }: PlazaClientProps) {
                   </td>
                   <td className="px-4 py-4 align-top">
                     <div className="text-sm font-medium text-slate-600">
-                      {store.name} · {CATEGORY_META[store.category].shortLabel}
+                      {store.name} · {store.industryLabel || CATEGORY_META[store.category].shortLabel}
                     </div>
                     <div className="mt-0.5 font-semibold text-slate-900">
                       {offering.name}

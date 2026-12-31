@@ -13,6 +13,9 @@ export async function GET(req: NextRequest) {
     { loc: `${origin}/plaza`, changefreq: "hourly", priority: "0.95", lastmod: now },
     { loc: `${origin}/builder`, changefreq: "weekly", priority: "0.9", lastmod: now },
     { loc: `${origin}/connect`, changefreq: "weekly", priority: "0.85", lastmod: now },
+    { loc: `${origin}/router`, changefreq: "weekly", priority: "0.8", lastmod: now },
+    { loc: `${origin}/trust`, changefreq: "monthly", priority: "0.75", lastmod: now },
+    { loc: `${origin}/privacy`, changefreq: "monthly", priority: "0.75", lastmod: now },
     { loc: `${origin}/simulator`, changefreq: "weekly", priority: "0.8", lastmod: now },
   ];
 

@@ -4,14 +4,25 @@ import crypto from "node:crypto";
 import type {
   AgentOrder,
   CreateStoreInput,
+  EscalationTicket,
+  FewShotExample,
   KyaAgentProfile,
+  LocalAgentProfile,
   Offering,
   PlazaDatabase,
+  RulesDraft,
+  RulesVersionSnapshot,
   Store,
+  TeacherRouterConfig,
 } from "../types";
+import {
+  buildDefaultRouterConfig,
+  buildDefaultStoreProfile,
+} from "../ai/teacher-router";
 import {
   getDefaultAccentForCategory,
   getDefaultCoverForCategory,
+  getDefaultTabLabelsForCategory,
   getDefaultTemplateForCategory,
   slugifyStoreName,
 } from "../types";
@@ -164,9 +175,9 @@ function getDefaultGalleryForCategory(
 ): string[] {
   const pool = [
     cover,
-    "/images/stores/spotreels-saas.svg",
-    "/images/stores/seongsu-banquet.svg",
-    "/images/stores/seongsu-roastery.svg",
+    "/images/stores/default-saas.jpg",
+    "/images/stores/default-dining.jpg",
+    "/images/stores/default-wholesale.jpg",
   ];
   const unique = Array.from(new Set(pool.filter(Boolean)));
   if (category === "saas") return unique.slice(0, 3);
@@ -242,6 +253,9 @@ class JsonPlazaRepository implements PlazaRepository {
       storeId,
       name: item.name.trim(),
       description: item.description.trim(),
+      imageUrl: item.imageUrl?.trim() || undefined,
+      pricingType: item.pricingType ?? "FIXED",
+      priceDisplayNote: item.priceDisplayNote?.trim() || undefined,
       priceKrw: Math.round(item.priceKrw),
       unitLabel: item.unitLabel.trim(),
       normalizedUnitLabel: item.normalizedUnitLabel.trim(),
@@ -273,6 +287,7 @@ class JsonPlazaRepository implements PlazaRepository {
       slug: uniqueSlug,
       name: input.name.trim(),
       category: input.category,
+      industryLabel: input.industryLabel?.trim() || undefined,
       themeTemplate:
         input.themeTemplate ?? getDefaultTemplateForCategory(input.category),
       coverImageUrl:
@@ -280,6 +295,16 @@ class JsonPlazaRepository implements PlazaRepository {
         getDefaultCoverForCategory(input.category),
       coverImageSource: input.coverImageSource ?? "preset",
       galleryImages: (input.galleryImages ?? []).filter(Boolean),
+      tabLabels: input.tabLabels ?? getDefaultTabLabelsForCategory(input.category),
+      customSections: (input.customSections ?? [])
+        .filter((s) => s.tabLabel.trim() && s.content.trim())
+        .map((s) => ({
+          id: s.id,
+          tabLabel: s.tabLabel.trim(),
+          title: (s.title ?? "").trim(),
+          content: s.content.trim(),
+          ...(s.imageUrl?.trim() ? { imageUrl: s.imageUrl.trim() } : {}),
+        })),
       accentColor:
         input.accentColor?.trim() || getDefaultAccentForCategory(input.category),
       brandDna:
@@ -294,6 +319,8 @@ class JsonPlazaRepository implements PlazaRepository {
       summary: input.summary.trim(),
       contactPhone: input.contactPhone.trim(),
       contactEmail: input.contactEmail?.trim() || "",
+      businessLicenseNo: input.businessLicenseNo?.trim() || undefined,
+      legalDisclosure: input.legalDisclosure?.trim() || undefined,
       specialPerks: (input.specialPerks ?? []).filter((p) => p.trim().length > 0),
       trustScore: 95,
       createdAt: now,
@@ -312,22 +339,69 @@ class JsonPlazaRepository implements PlazaRepository {
     patch: Partial<
       Pick<
         Store,
-        "brandDna" | "accentColor" | "coverImageUrl" | "galleryImages" | "coverImageSource"
+        | "brandDna"
+        | "accentColor"
+        | "coverImageUrl"
+        | "galleryImages"
+        | "coverImageSource"
+        | "tabLabels"
+        | "customSections"
+        | "industryLabel"
+        | "businessLicenseNo"
+        | "legalDisclosure"
       >
-    >
+    > & {
+      offeringImages?: Record<string, string>;
+    }
   ): Promise<Store | null> {
     const db = await readDatabase();
     const index = db.stores.findIndex((s) => s.slug === slug);
     if (index === -1) return null;
 
     const now = new Date().toISOString();
+    const current = db.stores[index];
+    const nextOfferings = patch.offeringImages
+      ? current.offerings.map((o) =>
+          Object.prototype.hasOwnProperty.call(patch.offeringImages, o.id)
+            ? {
+                ...o,
+                imageUrl: patch.offeringImages?.[o.id]?.trim() || undefined,
+              }
+            : o
+        )
+      : current.offerings;
+
     const updated: Store = {
-      ...db.stores[index],
+      ...current,
       ...(patch.brandDna ? { brandDna: patch.brandDna } : {}),
       ...(patch.accentColor ? { accentColor: patch.accentColor } : {}),
       ...(patch.coverImageUrl ? { coverImageUrl: patch.coverImageUrl } : {}),
       ...(patch.galleryImages ? { galleryImages: patch.galleryImages } : {}),
       ...(patch.coverImageSource ? { coverImageSource: patch.coverImageSource } : {}),
+      ...(patch.tabLabels ? { tabLabels: patch.tabLabels } : {}),
+      ...(patch.industryLabel !== undefined
+        ? { industryLabel: patch.industryLabel.trim() || undefined }
+        : {}),
+      ...(patch.businessLicenseNo !== undefined
+        ? { businessLicenseNo: patch.businessLicenseNo.trim() || undefined }
+        : {}),
+      ...(patch.legalDisclosure !== undefined
+        ? { legalDisclosure: patch.legalDisclosure.trim() || undefined }
+        : {}),
+      ...(patch.customSections !== undefined
+        ? {
+            customSections: patch.customSections
+              .filter((s) => s.tabLabel.trim() && s.content.trim())
+              .map((s) => ({
+                id: s.id,
+                tabLabel: s.tabLabel.trim(),
+                title: (s.title ?? "").trim(),
+                content: s.content.trim(),
+                ...(s.imageUrl?.trim() ? { imageUrl: s.imageUrl.trim() } : {}),
+              })),
+          }
+        : {}),
+      offerings: nextOfferings,
       updatedAt: now,
     };
     db.stores[index] = updated;
@@ -389,6 +463,301 @@ class JsonPlazaRepository implements PlazaRepository {
   async getDatabaseUpdatedAt(): Promise<string> {
     const db = await readDatabase();
     return db.updatedAt;
+  }
+
+  async getRouterConfig(): Promise<TeacherRouterConfig> {
+    const db = await readDatabase();
+    if (!db.routerConfig) {
+      db.routerConfig = buildDefaultRouterConfig();
+      await writeDatabase(db);
+    } else if (!db.routerConfig.routerMode) {
+      db.routerConfig = {
+        ...db.routerConfig,
+        routerMode: "inbound-mcp",
+      };
+    }
+    return db.routerConfig;
+  }
+
+  async updateRouterConfig(
+    patch: Partial<
+      Pick<TeacherRouterConfig, "routerMode" | "confidenceThreshold" | "routes">
+    >
+  ): Promise<TeacherRouterConfig> {
+    const db = await readDatabase();
+    const current = db.routerConfig ?? buildDefaultRouterConfig();
+    const now = new Date().toISOString();
+    const updated: TeacherRouterConfig = {
+      routerMode: patch.routerMode ?? current.routerMode ?? "inbound-mcp",
+      confidenceThreshold:
+        patch.confidenceThreshold ?? current.confidenceThreshold,
+      routes: {
+        rule_generation:
+          patch.routes?.rule_generation ?? current.routes.rule_generation,
+        log_audit: patch.routes?.log_audit ?? current.routes.log_audit,
+        complex_escalation:
+          patch.routes?.complex_escalation ?? current.routes.complex_escalation,
+      },
+      updatedAt: now,
+    };
+    db.routerConfig = updated;
+    db.updatedAt = now;
+    await writeDatabase(db);
+    return updated;
+  }
+
+  async getLocalAgentProfiles(): Promise<LocalAgentProfile[]> {
+    const db = await readDatabase();
+    const existing = db.localAgentProfiles ?? [];
+    const bySlug = new Map(existing.map((p) => [p.storeSlug, p]));
+    let changed = false;
+
+    for (const store of db.stores) {
+      if (!bySlug.has(store.slug)) {
+        bySlug.set(store.slug, buildDefaultStoreProfile(store, "gemini"));
+        changed = true;
+      }
+    }
+
+    const profiles = Array.from(bySlug.values());
+    if (changed) {
+      db.localAgentProfiles = profiles;
+      await writeDatabase(db);
+    }
+    return profiles;
+  }
+
+  async upsertLocalAgentProfile(
+    profile: LocalAgentProfile
+  ): Promise<LocalAgentProfile> {
+    const db = await readDatabase();
+    const existing = db.localAgentProfiles ?? [];
+    const idx = existing.findIndex((p) => p.storeSlug === profile.storeSlug);
+    const now = new Date().toISOString();
+    let saved: LocalAgentProfile;
+    if (idx === -1) {
+      saved = profile;
+      existing.unshift(saved);
+    } else {
+      const prev = existing[idx];
+      let previousVersions = prev.previousVersions ?? [];
+      if (prev.rulesMarkdown !== profile.rulesMarkdown) {
+        const snapshot: RulesVersionSnapshot = {
+          versionId: `v-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          rulesMarkdown: prev.rulesMarkdown,
+          generatedByProvider: prev.generatedByProvider,
+          archivedAt: now,
+        };
+        previousVersions = [snapshot, ...previousVersions].slice(0, 5);
+      }
+      saved = {
+        ...profile,
+        previousVersions: profile.previousVersions ?? previousVersions,
+        pendingDraft:
+          profile.pendingDraft !== undefined
+            ? profile.pendingDraft
+            : prev.pendingDraft ?? null,
+      };
+      existing[idx] = saved;
+    }
+    db.localAgentProfiles = existing;
+    db.updatedAt = now;
+    await writeDatabase(db);
+    return saved;
+  }
+
+  async saveStoreRulesDraft(
+    storeSlug: string,
+    draft: RulesDraft
+  ): Promise<LocalAgentProfile | null> {
+    const db = await readDatabase();
+    const store = db.stores.find((s) => s.slug === storeSlug);
+    if (!store) return null;
+
+    const existing = db.localAgentProfiles ?? [];
+    let idx = existing.findIndex((p) => p.storeSlug === storeSlug);
+    if (idx === -1) {
+      existing.unshift(buildDefaultStoreProfile(store, "gemini"));
+      idx = 0;
+    }
+
+    const updated: LocalAgentProfile = {
+      ...existing[idx],
+      pendingDraft: draft,
+    };
+    existing[idx] = updated;
+    db.localAgentProfiles = existing;
+    db.updatedAt = new Date().toISOString();
+    await writeDatabase(db);
+    return updated;
+  }
+
+  async approveStoreRulesDraft(
+    storeSlug: string
+  ): Promise<LocalAgentProfile | null> {
+    const db = await readDatabase();
+    const existing = db.localAgentProfiles ?? [];
+    const idx = existing.findIndex((p) => p.storeSlug === storeSlug);
+    if (idx === -1) return null;
+
+    const profile = existing[idx];
+    if (!profile.pendingDraft) return null;
+
+    const now = new Date().toISOString();
+    const snapshot: RulesVersionSnapshot = {
+      versionId: `v-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      rulesMarkdown: profile.rulesMarkdown,
+      generatedByProvider: profile.generatedByProvider,
+      archivedAt: now,
+    };
+    const previousVersions = [snapshot, ...(profile.previousVersions ?? [])].slice(
+      0,
+      5
+    );
+
+    const updated: LocalAgentProfile = {
+      ...profile,
+      rulesMarkdown: profile.pendingDraft.rulesMarkdown,
+      generatedByProvider: profile.pendingDraft.submittedByProvider,
+      pendingDraft: null,
+      previousVersions,
+      updatedAt: now,
+    };
+    existing[idx] = updated;
+    db.localAgentProfiles = existing;
+    db.updatedAt = now;
+    await writeDatabase(db);
+    return updated;
+  }
+
+  async rejectStoreRulesDraft(
+    storeSlug: string
+  ): Promise<LocalAgentProfile | null> {
+    const db = await readDatabase();
+    const existing = db.localAgentProfiles ?? [];
+    const idx = existing.findIndex((p) => p.storeSlug === storeSlug);
+    if (idx === -1) return null;
+
+    const now = new Date().toISOString();
+    const updated: LocalAgentProfile = {
+      ...existing[idx],
+      pendingDraft: null,
+      updatedAt: now,
+    };
+    existing[idx] = updated;
+    db.localAgentProfiles = existing;
+    db.updatedAt = now;
+    await writeDatabase(db);
+    return updated;
+  }
+
+  async rollbackStoreRules(
+    storeSlug: string,
+    versionId?: string
+  ): Promise<LocalAgentProfile | null> {
+    const db = await readDatabase();
+    const existing = db.localAgentProfiles ?? [];
+    const idx = existing.findIndex((p) => p.storeSlug === storeSlug);
+    if (idx === -1) return null;
+
+    const profile = existing[idx];
+    const versions = profile.previousVersions ?? [];
+    const target = versionId
+      ? versions.find((v) => v.versionId === versionId)
+      : versions[0];
+    if (!target) return null;
+
+    const now = new Date().toISOString();
+    const currentSnapshot: RulesVersionSnapshot = {
+      versionId: `v-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      rulesMarkdown: profile.rulesMarkdown,
+      generatedByProvider: profile.generatedByProvider,
+      archivedAt: now,
+    };
+    const nextVersions = [
+      currentSnapshot,
+      ...versions.filter((v) => v.versionId !== target.versionId),
+    ].slice(0, 5);
+
+    const updated: LocalAgentProfile = {
+      ...profile,
+      rulesMarkdown: target.rulesMarkdown,
+      generatedByProvider: target.generatedByProvider,
+      previousVersions: nextVersions,
+      updatedAt: now,
+    };
+    existing[idx] = updated;
+    db.localAgentProfiles = existing;
+    db.updatedAt = now;
+    await writeDatabase(db);
+    return updated;
+  }
+
+  async getFewShotExamples(storeSlug?: string): Promise<FewShotExample[]> {
+    const db = await readDatabase();
+    const list = db.fewShotExamples ?? [];
+    if (storeSlug) {
+      return list.filter((ex) => ex.storeSlug === storeSlug);
+    }
+    return list;
+  }
+
+  async addFewShotExample(example: FewShotExample): Promise<FewShotExample> {
+    const db = await readDatabase();
+    const list = db.fewShotExamples ?? [];
+    list.unshift(example);
+    // Keep most recent 50 examples to stay compact on D1
+    db.fewShotExamples = list.slice(0, 50);
+    db.updatedAt = new Date().toISOString();
+    await writeDatabase(db);
+    return example;
+  }
+
+  async getEscalationTickets(
+    status?: "PENDING_INBOUND_TEACHER" | "RESOLVED"
+  ): Promise<EscalationTicket[]> {
+    const db = await readDatabase();
+    const list = db.escalationTickets ?? [];
+    if (status) {
+      return list.filter((t) => t.status === status);
+    }
+    return list;
+  }
+
+  async createEscalationTicket(
+    ticket: EscalationTicket
+  ): Promise<EscalationTicket> {
+    const db = await readDatabase();
+    const list = db.escalationTickets ?? [];
+    list.unshift(ticket);
+    db.escalationTickets = list.slice(0, 50);
+    db.updatedAt = new Date().toISOString();
+    await writeDatabase(db);
+    return ticket;
+  }
+
+  async resolveEscalationTicket(
+    id: string,
+    params: { resolvedAnswer: string; resolvedByTeacher: string }
+  ): Promise<EscalationTicket | null> {
+    const db = await readDatabase();
+    const list = db.escalationTickets ?? [];
+    const idx = list.findIndex((t) => t.id === id);
+    if (idx === -1) return null;
+
+    const now = new Date().toISOString();
+    const updated: EscalationTicket = {
+      ...list[idx],
+      status: "RESOLVED",
+      resolvedAnswer: params.resolvedAnswer,
+      resolvedByTeacher: params.resolvedByTeacher,
+      resolvedAt: now,
+    };
+    list[idx] = updated;
+    db.escalationTickets = list;
+    db.updatedAt = now;
+    await writeDatabase(db);
+    return updated;
   }
 }
 

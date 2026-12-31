@@ -8,6 +8,7 @@ const NAV_LINKS = [
   { href: "/plaza", label: "통합 광장" },
   { href: "/builder", label: "무료 빌더" },
   { href: "/connect", label: "MCP 연동" },
+  { href: "/router", label: "모델 라우터" },
   { href: "/simulator", label: "AI 시뮬레이터" },
   { href: "/dashboard", label: "사장님 승인" },
 ];

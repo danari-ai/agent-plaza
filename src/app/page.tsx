@@ -92,7 +92,7 @@ export default async function HomePage() {
                 </div>
                 <div className="p-5">
                   <div className="flex items-center justify-between gap-2 text-sm text-slate-500">
-                    <span>{CATEGORY_META[store.category].shortLabel}</span>
+                    <span>{store.industryLabel || CATEGORY_META[store.category].shortLabel}</span>
                     <span>{TEMPLATE_META[tpl].name}</span>
                   </div>
                   <h3 className="mt-1.5 text-lg font-bold text-slate-900 group-hover:text-blue-700">
@@ -142,7 +142,7 @@ export default async function HomePage() {
                     <td className="px-4 py-4 align-top">
                       <div className="font-semibold text-slate-900">{store.name}</div>
                       <div className="mt-0.5 text-sm text-slate-600">
-                        {CATEGORY_META[store.category].shortLabel} · {store.regionOrDelivery}
+                        {store.industryLabel || CATEGORY_META[store.category].shortLabel} · {store.regionOrDelivery}
                       </div>
                     </td>
                     <td className="px-4 py-4 align-top">

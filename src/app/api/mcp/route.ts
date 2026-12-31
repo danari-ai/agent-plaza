@@ -3,20 +3,27 @@ import { MCP_TOOL_DEFINITIONS, executeMcpTool } from "@/lib/mcp/tools";
 
 const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
   "Access-Control-Allow-Headers":
-    "Content-Type, Authorization, X-Agent-KYA-Token, Mcp-Session-Id",
+    "Content-Type, Accept, Authorization, X-Agent-KYA-Token, Mcp-Session-Id, MCP-Protocol-Version",
+  "Access-Control-Expose-Headers": "Mcp-Session-Id, MCP-Protocol-Version",
 };
 
 const SERVER_INFO = {
   name: "agent-plaza-mcp",
+  title: "Agent Plaza — Small Business & Solo Founder Commerce MCP Server",
   version: "1.0.0",
+  websiteUrl: "https://plaza.agentagora.co.kr",
 };
 
 const SERVER_INSTRUCTIONS =
-  "에이전트 광장(Agent Plaza) 공식 원격 MCP 서버입니다. 소상공인·1인 기업 입점사의 실시간 상품·서비스를 search_plaza_offerings로 검색하고, compare_unit_prices로 1단위 환산 단가 및 에이전트 할인가를 수학적으로 비교한 뒤, create_agent_order로 KYA 한도 검증 및 에스크로 안전 주문을 접수하세요. 모든 단가와 할인율은 실시간 DB 기준으로 검증됩니다.";
+  "Official remote MCP server for Agent Plaza (plaza.agentagora.co.kr, part of Agent Agora). Commerce flow: search_plaza_offerings -> compare_unit_prices -> create_agent_order (KYA escrow FUNDS_LOCKED). Vendor-neutral Inbound Teacher-via-MCP flow: list_pending_escalations -> submit_teacher_resolution (saves neutral few-shot Q&A so future queries graduate to 0 AI calls) or upsert_store_rules (RULES.md only; prices remain locked server-side).";
 
 export async function OPTIONS() {
+  return new NextResponse(null, { status: 204, headers: CORS_HEADERS });
+}
+
+export async function DELETE() {
   return new NextResponse(null, { status: 204, headers: CORS_HEADERS });
 }
 
@@ -29,6 +36,7 @@ export async function GET() {
       tools: MCP_TOOL_DEFINITIONS.map((t) => ({
         name: t.name,
         description: t.description,
+        annotations: t.annotations,
       })),
     },
     { headers: CORS_HEADERS }
@@ -71,6 +79,11 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  // MCP 2025-03-26 Streamable HTTP: all JSON-RPC notifications (or messages without id) return 202 Accepted
+  if (method.startsWith("notifications/") || body.id === undefined) {
+    return new NextResponse(null, { status: 202, headers: CORS_HEADERS });
+  }
+
   if (method === "initialize") {
     return NextResponse.json(
       {
@@ -89,12 +102,45 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  if (method === "notifications/initialized" || method === "ping") {
+  if (method === "ping") {
     return NextResponse.json(
       {
         jsonrpc: "2.0",
         id,
         result: {},
+      },
+      { headers: CORS_HEADERS }
+    );
+  }
+
+  if (method === "prompts/list") {
+    return NextResponse.json(
+      {
+        jsonrpc: "2.0",
+        id,
+        result: { prompts: [] },
+      },
+      { headers: CORS_HEADERS }
+    );
+  }
+
+  if (method === "resources/list") {
+    return NextResponse.json(
+      {
+        jsonrpc: "2.0",
+        id,
+        result: { resources: [] },
+      },
+      { headers: CORS_HEADERS }
+    );
+  }
+
+  if (method === "resources/templates/list") {
+    return NextResponse.json(
+      {
+        jsonrpc: "2.0",
+        id,
+        result: { resourceTemplates: [] },
       },
       { headers: CORS_HEADERS }
     );
@@ -157,6 +203,6 @@ export async function POST(req: NextRequest) {
       id,
       error: { code: -32601, message: `Method not found: ${method}` },
     },
-    { status: 404, headers: CORS_HEADERS }
+    { status: 200, headers: CORS_HEADERS }
   );
 }

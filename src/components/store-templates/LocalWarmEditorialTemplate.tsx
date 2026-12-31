@@ -21,7 +21,7 @@ export function LocalWarmEditorialTemplate({
   faqs,
 }: TemplateProps) {
   const accent = store.accentColor || "#166534";
-  const coverUrl = store.coverImageUrl || "/images/stores/seongsu-banquet.svg";
+  const coverUrl = store.coverImageUrl || "/images/stores/default-dining.jpg";
   const gallery =
     store.galleryImages && store.galleryImages.length > 0
       ? store.galleryImages

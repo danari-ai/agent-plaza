@@ -225,9 +225,9 @@ export async function fetchPixabayCover(
     attribution:
       "에이전트 광장 내장 고화질 업종 프리셋 (PIXABAY_API_KEY 설정 시 실시간 Pixabay 검색 자동 활성화)",
     candidates: [
-      { id: "preset-saas", url: "/images/stores/spotreels-saas.svg", tags: "SaaS · 다크 테크" },
-      { id: "preset-dining", url: "/images/stores/seongsu-banquet.svg", tags: "로컬 식당 · 에디토리얼" },
-      { id: "preset-roastery", url: "/images/stores/seongsu-roastery.svg", tags: "도매 · 공방 스튜디오" },
+      { id: "preset-saas", url: "/images/stores/default-saas.jpg", tags: "SaaS · 다크 테크" },
+      { id: "preset-dining", url: "/images/stores/default-dining.jpg", tags: "로컬 식당 · 에디토리얼" },
+      { id: "preset-roastery", url: "/images/stores/default-wholesale.jpg", tags: "도매 · 공방 스튜디오" },
     ],
   };
 }
